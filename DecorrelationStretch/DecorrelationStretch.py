@@ -73,7 +73,7 @@ def main():
 		# Destination 이미지 설정 # Set the destination image
 		decorrelationStretch.SetDestinationImage(fliDestinationImage)
 
-		# Decorrelation Method 설정 // Set the decorrelation method
+		# Decorrelation Method 설정 # Set the decorrelation method
 		decorrelationStretch.SetDecorrelationMethod(CDecorrelationStretch.EDecorrelationMethod.Correlation)
 
 		# 앞서 설정된 파라미터 대로 알고리즘 수행 # Execute algorithm according to previously set parameters
@@ -102,7 +102,7 @@ def main():
 		viewImageSrc.Invalidate(True)
 		viewImageDst.Invalidate(True)
 
-		# # 이미지 뷰가 닫히기 전까지 종료하지 않고 대기 # Wait until the image view is closed before exiting
+		# 이미지 뷰가 닫히기 전까지 종료하지 않고 대기 # Wait until the image view is closed before exiting
 		while viewImageSrc.IsAvailable() and viewImageDst.IsAvailable():
 			CThreadUtilities.Sleep(1)
 
