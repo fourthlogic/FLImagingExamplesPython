@@ -114,32 +114,12 @@ def Clamp01(f64Value):
 	return float(f64Value)
 
 
-def Add(tpA, tpB):
-	return TPoint3[Single](tpA.x + tpB.x, tpA.y + tpB.y, tpA.z + tpB.z)
-
-
-def Sub(tpA, tpB):
-	return TPoint3[Single](tpA.x - tpB.x, tpA.y - tpB.y, tpA.z - tpB.z)
-
-
-def Scale(tpValue, f32Scale):
-	return TPoint3[Single](tpValue.x * f32Scale, tpValue.y * f32Scale, tpValue.z * f32Scale)
-
-
 def Dot(tpA, tpB):
 	return tpA.x * tpB.x + tpA.y * tpB.y + tpA.z * tpB.z
 
 
 def GetBinWorldOrigin(i32BinIndex):
 	return TPoint3[Single](f32BinWorldSpacingX * i32BinIndex, 0.0, 0.0)
-
-
-def Lerp(tpStart, tpEnd, f32T):
-	return TPoint3[Single](
-		tpStart.x + (tpEnd.x - tpStart.x) * f32T,
-		tpStart.y + (tpEnd.y - tpStart.y) * f32T,
-		tpStart.z + (tpEnd.z - tpStart.z) * f32T
-	)
 
 
 def MakeRotationBasis(tpAxisX, tpAxisY, tpAxisZ):
@@ -171,10 +151,7 @@ def MakeRotationBasisFromQuaternion(quat):
 
 
 def TransformBinDirection(binBasis, tpLocalDirection):
-	return Add(
-		Add(Scale(binBasis.tpAxisX, tpLocalDirection.x), Scale(binBasis.tpAxisY, tpLocalDirection.y)),
-		Scale(binBasis.tpAxisZ, tpLocalDirection.z)
-	)
+	return binBasis.tpAxisX * tpLocalDirection.x + binBasis.tpAxisY * tpLocalDirection.y + binBasis.tpAxisZ * tpLocalDirection.z
 
 
 def BinLocalDirectionFromWorld(binBasis, tpWorldDirection):
@@ -215,14 +192,12 @@ def GetBinFrame(i32BinIndex):
 
 def WorldFromBinLocal(i32BinIndex, tpLocal):
 	frame = GetBinFrame(i32BinIndex)
-	tpDelta = Sub(tpLocal, frame.tpBinPivot)
-	return Add(frame.tpWorldPivot, TransformBinDirection(frame.basis, tpDelta))
+	return frame.tpWorldPivot + TransformBinDirection(frame.basis, tpLocal - frame.tpBinPivot)
 
 
 def BinLocalFromWorld(i32BinIndex, tpWorld):
 	frame = GetBinFrame(i32BinIndex)
-	tpDeltaWorld = Sub(tpWorld, frame.tpWorldPivot)
-	return Add(frame.tpBinPivot, BinLocalDirectionFromWorld(frame.basis, tpDeltaWorld))
+	return frame.tpBinPivot + BinLocalDirectionFromWorld(frame.basis, tpWorld - frame.tpWorldPivot)
 
 
 def MakeWorldRotationFromLocalRotation(i32BinIndex, quatLocalRotation):
@@ -284,13 +259,13 @@ def GetObjectExtents(itemSpec, quatRotation):
 def MakePoseFromBinLocalAabbMin(itemSpec, i32BinIndex, tpAabbMinBinLocal, quatLocalRotation):
 	pose = SAnimationPose()
 	pose.quatRotation = MakeWorldRotationFromLocalRotation(i32BinIndex, quatLocalRotation)
-	pose.tpWorldCenter = WorldFromBinLocal(i32BinIndex, Add(tpAabbMinBinLocal, GetObjectExtents(itemSpec, quatLocalRotation)))
+	pose.tpWorldCenter = WorldFromBinLocal(i32BinIndex, tpAabbMinBinLocal + GetObjectExtents(itemSpec, quatLocalRotation))
 	return pose
 
 
 def LerpArc(start, end, f32T, f32ArcHeight):
 	pose = SAnimationPose()
-	pose.tpWorldCenter = Lerp(start.tpWorldCenter, end.tpWorldCenter, f32T)
+	pose.tpWorldCenter = start.tpWorldCenter + (end.tpWorldCenter - start.tpWorldCenter) * f32T
 	pose.tpWorldCenter.y += f32ArcHeight * math.sin(math.pi * f32T)
 	pose.quatRotation = CFLGeometry3DQuaternion[Single]()
 	pose.quatRotation.SetSphericalLinearInterpolation(start.quatRotation, end.quatRotation, f32T)
@@ -353,11 +328,7 @@ def MakeItemInstance(listItemSpecs, placement):
 	instance.i32ItemSpecIndex = placement.i32ItemIndex
 	instance.eRotation = placement.eRotation
 	instance.tpMin = placement.tpPosition
-	instance.tpMax = TPoint3[Single](
-		placement.tpPosition.x + tpSize.x,
-		placement.tpPosition.y + tpSize.y,
-		placement.tpPosition.z + tpSize.z
-	)
+	instance.tpMax = placement.tpPosition + tpSize
 
 	return instance
 
@@ -615,7 +586,7 @@ def CaptureObjectLocalVertices(view3D, i32ObjIndex, tpWorldCenter):
 	listLocalVertices = []
 	listVertices = object3D.m_listVertex
 	for i in range(listVertices.Count):
-		listLocalVertices.append(Sub(listVertices[i], tpWorldCenter))
+		listLocalVertices.append(listVertices[i] - tpWorldCenter)
 
 	return CResult(EResult.OK), listLocalVertices
 
