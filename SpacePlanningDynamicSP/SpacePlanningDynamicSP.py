@@ -17,15 +17,15 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "..", "Common"))
 
 from ErrorPrint import *
 
-def InitializeCoordinateConverter(alg, converter):
+def InitializeCoordinateConverter(spacePlanningBaseSP, converter):
 	res = CResult(EResult.UnknownError)
 
 	while True:
-		res, converter = alg.GetCoordinateConverter(converter)
+		res, converter = spacePlanningBaseSP.GetCoordinateConverter(converter)
 		if res.IsFail():
 			break
 
-		i32BinCount = alg.GetBinSpecCount()
+		i32BinCount = spacePlanningBaseSP.GetBinSpecCount()
 		bFailedInLoop = False
 		for i in range(i32BinCount):
 			tpWorldPivot = TPoint3[Single](16.0 * i, 0.0, 0.0)
@@ -40,7 +40,7 @@ def InitializeCoordinateConverter(alg, converter):
 		if bFailedInLoop:
 			break
 
-		i32ItemCount = alg.GetItemSpecCount()
+		i32ItemCount = spacePlanningBaseSP.GetItemSpecCount()
 		for i in range(i32ItemCount):
 			if (res := converter.SetItemPivotNormalized(i, TPoint3[Single](0.5, 0.5, 0.5))).IsFail():
 				bFailedInLoop = True
@@ -64,12 +64,12 @@ def main():
 
 	while True:
 		# 알고리즘 객체 선언 # Declare algorithm object
-		alg = CSpacePlanningDynamicSP()
+		spacePlanningDynamicSP = CSpacePlanningDynamicSP()
 
 		# Bin spec 설정 # Set the bin spec
 		binSpec = SP.SBinSpec[Single](12.0, 9.0, 10.0)
 
-		if (res := alg.AddBinSpec(binSpec)).IsFail():
+		if (res := spacePlanningDynamicSP.AddBinSpec(binSpec)).IsFail():
 			ErrorPrint(res, "Failed to add bin spec.")
 			break
 
@@ -78,9 +78,9 @@ def main():
 		itemSpec2 = SP.SItemSpec[Single](4.0, 3.0, 3.0, 1.0, SP.ERotationAllowance.VerticalAxisOnly)
 		itemSpec3 = SP.SItemSpec[Single](5.0, 3.0, 2.0, 1.0, SP.ERotationAllowance.VerticalAxisOnly)
 
-		if (res := alg.AddItemSpec(itemSpec1)).IsFail() or \
-		   (res := alg.AddItemSpec(itemSpec2)).IsFail() or \
-		   (res := alg.AddItemSpec(itemSpec3)).IsFail():
+		if (res := spacePlanningDynamicSP.AddItemSpec(itemSpec1)).IsFail() or \
+		   (res := spacePlanningDynamicSP.AddItemSpec(itemSpec2)).IsFail() or \
+		   (res := spacePlanningDynamicSP.AddItemSpec(itemSpec3)).IsFail():
 			ErrorPrint(res, "Failed to add item spec.")
 			break
 
@@ -93,36 +93,36 @@ def main():
 		itemChances.Add(2.0)
 		parameters = SP.SRandomSequenceParameters.CreateInfinite(itemChances, 1)
 
-		if (res := alg.SetRandomSequenceParameters(parameters)).IsFail():
+		if (res := spacePlanningDynamicSP.SetRandomSequenceParameters(parameters)).IsFail():
 			ErrorPrint(res, "Failed to set random sequence parameters.")
 			break
 
-		alg.EnableFallbackPolicy(True)
+		spacePlanningDynamicSP.EnableFallbackPolicy(True)
 
 		# 전략 준비와 score evaluation을 분리 # Separate strategy preparation from score evaluation
-		if (res := alg.EnableImmediateScoreEvaluation(False)).IsFail() or \
-		   (res := alg.Learn()).IsFail():
+		if (res := spacePlanningDynamicSP.EnableImmediateScoreEvaluation(False)).IsFail() or \
+		   (res := spacePlanningDynamicSP.Learn()).IsFail():
 			ErrorPrint(res, "Failed to learn.")
 			break
 
-		if (res := alg.SetExecutionMode(SP.EExecutionMode.EvaluateScore)).IsFail() or \
-		   (res := alg.Execute()).IsFail():
+		if (res := spacePlanningDynamicSP.SetExecutionMode(SP.EExecutionMode.EvaluateScore)).IsFail() or \
+		   (res := spacePlanningDynamicSP.Execute()).IsFail():
 			ErrorPrint(res, "Failed to evaluate scores.")
 			break
 
-		if not alg.HasValidOptimalStrategy():
+		if not spacePlanningDynamicSP.HasValidOptimalStrategy():
 			ErrorPrint(CResult(EResult.NoResult), "Score evaluation did not produce an optimal strategy.")
 			break
 
 		# 학습된 전략 중 최적 전략 선택 # Select the optimal strategy among learned strategies
-		optimalStrategyId = alg.GetOptimalStrategyId()
+		optimalStrategyId = spacePlanningDynamicSP.GetOptimalStrategyId()
 
-		if (res := alg.SelectStrategy(optimalStrategyId)).IsFail():
+		if (res := spacePlanningDynamicSP.SelectStrategy(optimalStrategyId)).IsFail():
 			ErrorPrint(res, "Failed to select strategy.")
 			break
 
 		converter = CSpacePlanningCoordinateConverterSP()
-		res, converter = InitializeCoordinateConverter(alg, converter)
+		res, converter = InitializeCoordinateConverter(spacePlanningDynamicSP, converter)
 		if res.IsFail():
 			ErrorPrint(res, "Failed to initialize the coordinate converter.")
 			break
@@ -143,16 +143,16 @@ def main():
 		view3DResult.SetRenderingTransparencyMode(ERenderingTransparencyMode.DepthPeelingOIT)
 		view3DResult.SetRenderingResolutionScale(2)
 
-		i32BinCount = alg.GetBinSpecCount()
-		i32ItemCount = alg.GetItemSpecCount()
+		i32BinCount = spacePlanningDynamicSP.GetBinSpecCount()
+		i32ItemCount = spacePlanningDynamicSP.GetItemSpecCount()
 
 		# 타이틀은 layer 0에 한 번만 그림 # Draw title once on layer 0
 		# 매 스텝마다 갱신되는 상태 텍스트는 layer 1을 Clear 후 재작성 # Per-step status goes on layer 1, cleared each step
 		view3DResult.GetLayer(0).DrawTextCanvas(CFLPoint[Double](0, 0), "Dynamic SP - Interactive Placement", EColor.YELLOW, EColor.BLACK, 20)
 
 		# 인터랙티브 모드 실행 # Run in interactive mode
-		if (res := alg.SetExecutionMode(SP.EExecutionMode.Interactive)).IsFail() or \
-		   (res := alg.Execute()).IsFail():
+		if (res := spacePlanningDynamicSP.SetExecutionMode(SP.EExecutionMode.Interactive)).IsFail() or \
+		   (res := spacePlanningDynamicSP.Execute()).IsFail():
 			ErrorPrint(res, "Failed to execute the algorithm.")
 			break
 
@@ -176,7 +176,7 @@ def main():
 			# Push item to queue and automatically place it at the recommended position
 			placement = None
 
-			res, placement = alg.PushAndPlace(i32ItemType, True, placement)
+			res, placement = spacePlanningDynamicSP.PushAndPlace(i32ItemType, True, placement)
 
 			i32ArrivalIdx += 1
 
@@ -236,7 +236,7 @@ def main():
 			layer3DStatus = view3DResult.GetLayer(1)
 			layer3DStatus.Clear()
 
-			res, f32TotalVolume, f32UsedVolume = alg.GetCurrentVolumeUsage(0, 0.0, 0.0)
+			res, f32TotalVolume, f32UsedVolume = spacePlanningDynamicSP.GetCurrentVolumeUsage(0, 0.0, 0.0)
 			f32VolumeUsage = 100.0 * f32UsedVolume / f32TotalVolume if f32TotalVolume > 0.0 else 0.0
 
 			strStatus = (
@@ -265,7 +265,7 @@ def main():
 			break
 
 		# 최종 결과 요약 출력 # Print final result summary
-		res, f32TotalVolume, f32UsedVolume = alg.GetCurrentVolumeUsage(0, 0.0, 0.0)
+		res, f32TotalVolume, f32UsedVolume = spacePlanningDynamicSP.GetCurrentVolumeUsage(0, 0.0, 0.0)
 		f32VolumeUsage = 100.0 * f32UsedVolume / f32TotalVolume if f32TotalVolume > 0.0 else 0.0
 
 		layer3DStatus = view3DResult.GetLayer(1)
