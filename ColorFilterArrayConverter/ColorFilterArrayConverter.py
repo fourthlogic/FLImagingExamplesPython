@@ -72,7 +72,7 @@ def main():
 		colorFilterArrayConverter.SetBayerPattern(CColorFilterArrayConverter.EBayerPattern.RGGB)
 
 		# Bayer Interpolation 설정 # Set Bayer Interpolation
-		colorFilterArrayConverter.SetBayerInterpolation(CColorFilterArrayConverter.EBayerInterpolation.Adaptive2)
+		colorFilterArrayConverter.SetBayerInterpolation(CColorFilterArrayConverter.EBayerInterpolation.FLDemosaicMethod)
 
 		# 채널 타입 설정 # Set Channel Type
 		colorFilterArrayConverter.SetChannelType(CColorFilterArrayConverter.EChannelType.Separation)
