@@ -1,5 +1,5 @@
 ﻿from FLImagingClrPy import *
-import FLImagingCLR.ThreeDim.SpacePlanning as SP
+import FLImagingCLR.ThreeDim.SpacePlanningLegacy as SP
 
 import math
 import os
@@ -358,16 +358,16 @@ def MakePlacementInfo(i32BinIndex, item):
 	return placement
 
 
-def InitializeCoordinateConverter(spacePlanningBaseSP, converter):
+def InitializeCoordinateConverter(spacePlanningLegacyBaseSP, converter):
 	res = CResult(EResult.UnknownError)
 
 	while True:
-		res, converter = spacePlanningBaseSP.GetCoordinateConverter(converter)
+		res, converter = spacePlanningLegacyBaseSP.GetCoordinateConverter(converter)
 		if res.IsFail():
 			break
 
 		bFailed = False
-		for i in range(spacePlanningBaseSP.GetBinSpecCount()):
+		for i in range(spacePlanningLegacyBaseSP.GetBinSpecCount()):
 			frame = GetBinFrame(i)
 			if (res := converter.SetBinTransform(i, frame.tpWorldPivot, frame.tpBinPivot, frame.basis.tpAxisZ, frame.basis.tpAxisY)).IsFail():
 				bFailed = True
@@ -376,7 +376,7 @@ def InitializeCoordinateConverter(spacePlanningBaseSP, converter):
 		if bFailed:
 			break
 
-		for i in range(spacePlanningBaseSP.GetItemSpecCount()):
+		for i in range(spacePlanningLegacyBaseSP.GetItemSpecCount()):
 			if (res := converter.SetItemPivotNormalized(i, TPoint3[Single](0.5, 0.5, 0.5))).IsFail():
 				bFailed = True
 				break
@@ -408,17 +408,17 @@ def IsCacheUpToDate(strCache, strReference):
 	return os.path.getmtime(strCache) > os.path.getmtime(strReference)
 
 
-def DescribeStrategy(spacePlanningDynamicSP, sStrategyId):
-	res, info = spacePlanningDynamicSP.GetStrategyInfo(sStrategyId, SP.SStrategyInfo())
+def DescribeStrategy(spacePlanningLegacyDynamicSP, sStrategyId):
+	res, info = spacePlanningLegacyDynamicSP.GetStrategyInfo(sStrategyId, SP.SStrategyInfo())
 	strName = info.strStrategyName if (res.IsOK() and info.strStrategyName is not None) else "?"
 	return f'"{strName}" {{{sStrategyId.eGroup.ToString()}, {sStrategyId.i32IDInStrategy}}}'
 
 
-def ConfigureAndLearnDefaultModel(spacePlanningDynamicSP, itemChances):
+def ConfigureAndLearnDefaultModel(spacePlanningLegacyDynamicSP, itemChances):
 	res = CResult(EResult.UnknownError)
 
 	while True:
-		spacePlanningDynamicSP.Clear()
+		spacePlanningLegacyDynamicSP.Clear()
 
 		arrDefaultBinSpecs = [
 			SP.SBinSpec[Single](9.0, 12.0, 10.0),
@@ -427,7 +427,7 @@ def ConfigureAndLearnDefaultModel(spacePlanningDynamicSP, itemChances):
 
 		bFailed = False
 		for binSpec in arrDefaultBinSpecs:
-			if (res := spacePlanningDynamicSP.AddBinSpec(binSpec)).IsFail():
+			if (res := spacePlanningLegacyDynamicSP.AddBinSpec(binSpec)).IsFail():
 				bFailed = True
 				break
 
@@ -442,7 +442,7 @@ def ConfigureAndLearnDefaultModel(spacePlanningDynamicSP, itemChances):
 		]
 
 		for itemSpec in arrDefaultItemSpecs:
-			if (res := spacePlanningDynamicSP.AddItemSpec(itemSpec)).IsFail():
+			if (res := spacePlanningLegacyDynamicSP.AddItemSpec(itemSpec)).IsFail():
 				bFailed = True
 				break
 
@@ -450,30 +450,30 @@ def ConfigureAndLearnDefaultModel(spacePlanningDynamicSP, itemChances):
 			break
 
 		parameters = SP.SRandomSequenceParameters.CreateInfinite(itemChances, 2)
-		if (res := spacePlanningDynamicSP.SetRandomSequenceParameters(parameters)).IsFail() or \
-		   (res := spacePlanningDynamicSP.EnableImmediateScoreEvaluation(False)).IsFail():
+		if (res := spacePlanningLegacyDynamicSP.SetRandomSequenceParameters(parameters)).IsFail() or \
+		   (res := spacePlanningLegacyDynamicSP.EnableImmediateScoreEvaluation(False)).IsFail():
 			break
 
-		if (res := spacePlanningDynamicSP.Learn()).IsFail() or \
-		   (res := spacePlanningDynamicSP.SetExecutionMode(SP.EExecutionMode.EvaluateScore)).IsFail() or \
-		   (res := spacePlanningDynamicSP.Execute()).IsFail():
+		if (res := spacePlanningLegacyDynamicSP.Learn()).IsFail() or \
+		   (res := spacePlanningLegacyDynamicSP.SetExecutionMode(SP.EExecutionMode.EvaluateScore)).IsFail() or \
+		   (res := spacePlanningLegacyDynamicSP.Execute()).IsFail():
 			break
 
-		if not spacePlanningDynamicSP.HasValidOptimalStrategy():
+		if not spacePlanningLegacyDynamicSP.HasValidOptimalStrategy():
 			res = CResult(EResult.NoResult)
 		break
 
 	return res
 
 
-def LearnOrLoadDefaultModel(spacePlanningDynamicSP, itemChances, strCache, strSource):
+def LearnOrLoadDefaultModel(spacePlanningLegacyDynamicSP, itemChances, strCache, strSource):
 	res = CResult(EResult.UnknownError)
 
 	if IsCacheUpToDate(strCache, strSource):
-		res = spacePlanningDynamicSP.Load(strCache)
+		res = spacePlanningLegacyDynamicSP.Load(strCache)
 
-		if res.IsOK() and spacePlanningDynamicSP.IsLearned() and spacePlanningDynamicSP.HasValidOptimalStrategy():
-			res, parameters = spacePlanningDynamicSP.GetRandomSequenceParameters(SP.SRandomSequenceParameters.CreateInfinite(itemChances, 2))
+		if res.IsOK() and spacePlanningLegacyDynamicSP.IsLearned() and spacePlanningLegacyDynamicSP.HasValidOptimalStrategy():
+			res, parameters = spacePlanningLegacyDynamicSP.GetRandomSequenceParameters(SP.SRandomSequenceParameters.CreateInfinite(itemChances, 2))
 			if res.IsFail():
 				return res
 
@@ -481,40 +481,40 @@ def LearnOrLoadDefaultModel(spacePlanningDynamicSP, itemChances, strCache, strSo
 			for f32Chance in parameters.itemChances:
 				itemChances.Add(f32Chance)
 
-			sSelected = spacePlanningDynamicSP.GetSelectedStrategyId()
-			print(f"Loaded cached model: {strCache} (strategy {DescribeStrategy(spacePlanningDynamicSP, sSelected)})")
+			sSelected = spacePlanningLegacyDynamicSP.GetSelectedStrategyId()
+			print(f"Loaded cached model: {strCache} (strategy {DescribeStrategy(spacePlanningLegacyDynamicSP, sSelected)})")
 			return res
 
 	InitializeDefaultSourceItemChances(itemChances)
 
-	if (res := ConfigureAndLearnDefaultModel(spacePlanningDynamicSP, itemChances)).IsFail():
+	if (res := ConfigureAndLearnDefaultModel(spacePlanningLegacyDynamicSP, itemChances)).IsFail():
 		return res
 
-	sOptimal = spacePlanningDynamicSP.GetOptimalStrategyId()
-	if (res := spacePlanningDynamicSP.SelectStrategy(sOptimal)).IsFail():
+	sOptimal = spacePlanningLegacyDynamicSP.GetOptimalStrategyId()
+	if (res := spacePlanningLegacyDynamicSP.SelectStrategy(sOptimal)).IsFail():
 		return res
 
-	resSave = spacePlanningDynamicSP.Save(strCache)
+	resSave = spacePlanningLegacyDynamicSP.Save(strCache)
 	if resSave.IsFail():
 		print(f"Warning: failed to cache model ({strCache}): {resSave.GetString()}")
 	else:
-		print(f"Learned and cached model: {strCache} (strategy {DescribeStrategy(spacePlanningDynamicSP, sOptimal)})")
+		print(f"Learned and cached model: {strCache} (strategy {DescribeStrategy(spacePlanningLegacyDynamicSP, sOptimal)})")
 
 	return res
 
 
-def LoadRuntimeSpecsFromModel(spacePlanningBaseSP, modelSpecs):
+def LoadRuntimeSpecsFromModel(spacePlanningLegacyBaseSP, modelSpecs):
 	res = CResult(EResult.UnknownError)
 
-	if spacePlanningBaseSP.GetBinSpecCount() < i32BinCount or spacePlanningBaseSP.GetItemSpecCount() <= 0:
+	if spacePlanningLegacyBaseSP.GetBinSpecCount() < i32BinCount or spacePlanningLegacyBaseSP.GetItemSpecCount() <= 0:
 		return CResult(EResult.InvalidData)
 
 	for i in range(i32BinCount):
-		modelSpecs.arrBinSpecs[i] = spacePlanningBaseSP.GetBinSpec(i)
+		modelSpecs.arrBinSpecs[i] = spacePlanningLegacyBaseSP.GetBinSpec(i)
 
 	modelSpecs.listItemSpecs = []
-	for i in range(spacePlanningBaseSP.GetItemSpecCount()):
-		modelSpecs.listItemSpecs.append(spacePlanningBaseSP.GetItemSpec(i))
+	for i in range(spacePlanningLegacyBaseSP.GetItemSpecCount()):
+		modelSpecs.listItemSpecs.append(spacePlanningLegacyBaseSP.GetItemSpec(i))
 
 	return CResult(EResult.OK)
 
@@ -527,12 +527,12 @@ def IsSameItemSpec(lhs, rhs):
 		lhs.eAllowed == rhs.eAllowed
 
 
-def ValidateSameItemSpecs(spacePlanningBaseSP, listItemSpecs):
-	if spacePlanningBaseSP.GetItemSpecCount() != len(listItemSpecs):
+def ValidateSameItemSpecs(spacePlanningLegacyBaseSP, listItemSpecs):
+	if spacePlanningLegacyBaseSP.GetItemSpecCount() != len(listItemSpecs):
 		return CResult(EResult.Mismatched)
 
-	for i in range(spacePlanningBaseSP.GetItemSpecCount()):
-		itemSpec = spacePlanningBaseSP.GetItemSpec(i)
+	for i in range(spacePlanningLegacyBaseSP.GetItemSpecCount()):
+		itemSpec = spacePlanningLegacyBaseSP.GetItemSpec(i)
 
 		if not IsSameItemSpec(itemSpec, listItemSpecs[i]):
 			return CResult(EResult.Mismatched)
@@ -678,15 +678,15 @@ def PushInFlightItemToView(view3D, converter, itemSpec, i32ItemSpecIndex, pose):
 	return PushItemObjectAtPose(view3D, converter, itemSpec, i32ItemSpecIndex, i32BinDestination, pose, 0.95, True)
 
 
-def RebuildInteractiveState(spacePlanningDynamicSP, arrBins, i32ExcludedBinIndex, i32ExcludedPlacedIndex):
+def RebuildInteractiveState(spacePlanningLegacyDynamicSP, arrBins, i32ExcludedBinIndex, i32ExcludedPlacedIndex):
 	res = CResult(EResult.UnknownError)
 
 	while True:
-		if (res := spacePlanningDynamicSP.ClearInteractiveStates()).IsFail():
+		if (res := spacePlanningLegacyDynamicSP.ClearInteractiveStates()).IsFail():
 			break
 
-		if (res := spacePlanningDynamicSP.SetExecutionMode(SP.EExecutionMode.Interactive)).IsFail() or \
-		   (res := spacePlanningDynamicSP.Execute()).IsFail():
+		if (res := spacePlanningLegacyDynamicSP.SetExecutionMode(SP.EExecutionMode.Interactive)).IsFail() or \
+		   (res := spacePlanningLegacyDynamicSP.Execute()).IsFail():
 			break
 
 		bFailed = False
@@ -697,8 +697,8 @@ def RebuildInteractiveState(spacePlanningDynamicSP, arrBins, i32ExcludedBinIndex
 					continue
 
 				placement = MakePlacementInfo(i32BinIndex, bin.listItems[i])
-				if (res := spacePlanningDynamicSP.PushItem(placement.i32ItemIndex, 1)).IsFail() or \
-				   (res := spacePlanningDynamicSP.AddPlacement(placement)).IsFail():
+				if (res := spacePlanningLegacyDynamicSP.PushItem(placement.i32ItemIndex, 1)).IsFail() or \
+				   (res := spacePlanningLegacyDynamicSP.AddPlacement(placement)).IsFail():
 					bFailed = True
 					break
 
@@ -714,9 +714,9 @@ def RebuildInteractiveState(spacePlanningDynamicSP, arrBins, i32ExcludedBinIndex
 	return res
 
 
-def FindRecommendedPlacementInBin(spacePlanningDynamicSP, i32BinIndex):
+def FindRecommendedPlacementInBin(spacePlanningLegacyDynamicSP, i32BinIndex):
 	listCandidates = List[SP.SPlacementInfo]()
-	res, listCandidates = spacePlanningDynamicSP.GetRecommendedNextPlacements(256, listCandidates)
+	res, listCandidates = spacePlanningLegacyDynamicSP.GetRecommendedNextPlacements(256, listCandidates)
 	if res.IsFail():
 		return res, None
 
@@ -727,20 +727,20 @@ def FindRecommendedPlacementInBin(spacePlanningDynamicSP, i32BinIndex):
 	return CResult(EResult.DoesNotExist), None
 
 
-def TryPlaceSourceInBuffer(spacePlanningDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove):
+def TryPlaceSourceInBuffer(spacePlanningLegacyDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove):
 	res = CResult(EResult.UnknownError)
 	bPlaced = False
 	i32SourceItemType = sourceSlot.i32ItemType
 	i32ArrivalIndex = sourceSlot.i32ArrivalIndex
 
 	while True:
-		if (res := RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail():
+		if (res := RebuildInteractiveState(spacePlanningLegacyDynamicSP, arrBins, -1, -1)).IsFail():
 			break
 
-		if (res := spacePlanningDynamicSP.PushItem(i32SourceItemType, 1)).IsFail():
+		if (res := spacePlanningLegacyDynamicSP.PushItem(i32SourceItemType, 1)).IsFail():
 			break
 
-		res, placement = FindRecommendedPlacementInBin(spacePlanningDynamicSP, i32BinBuffer)
+		res, placement = FindRecommendedPlacementInBin(spacePlanningLegacyDynamicSP, i32BinBuffer)
 		if res.IsFail():
 			if res == CResult(EResult.DoesNotExist) or res == CResult(EResult.FullOfCapacity):
 				print(f"[source] arrival {i32ArrivalIndex:2d}: Buffer cannot accept item type {i32SourceItemType}.")
@@ -767,7 +767,7 @@ def TryPlaceSourceInBuffer(spacePlanningDynamicSP, converter, arrBins, listItemS
 			if res.IsFail():
 				break
 
-		if (res := spacePlanningDynamicSP.AddPlacement(placement)).IsFail():
+		if (res := spacePlanningLegacyDynamicSP.AddPlacement(placement)).IsFail():
 			break
 
 		sourceSlot.eState = ESourceState.NeedNewSource
@@ -792,13 +792,13 @@ def TryPlaceSourceInBuffer(spacePlanningDynamicSP, converter, arrBins, listItemS
 	return res, bPlaced
 
 
-def MoveOnePendingItemToDestination(spacePlanningDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove):
+def MoveOnePendingItemToDestination(spacePlanningLegacyDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove):
 	res = CResult(EResult.UnknownError)
 	i32SourceItemType = sourceSlot.i32ItemType
 	i32ArrivalIndex = sourceSlot.i32ArrivalIndex
 
 	while True:
-		if (res := RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail():
+		if (res := RebuildInteractiveState(spacePlanningLegacyDynamicSP, arrBins, -1, -1)).IsFail():
 			break
 
 		bFailed = False
@@ -806,17 +806,17 @@ def MoveOnePendingItemToDestination(spacePlanningDynamicSP, converter, arrBins, 
 			if arrBins[i32BinBuffer].listCountAbove[i] != 0:
 				continue
 
-			if (res := spacePlanningDynamicSP.PushItem(arrBins[i32BinBuffer].listItems[i].i32ItemSpecIndex, 1)).IsFail():
+			if (res := spacePlanningLegacyDynamicSP.PushItem(arrBins[i32BinBuffer].listItems[i].i32ItemSpecIndex, 1)).IsFail():
 				bFailed = True
 				break
 
 		if bFailed:
 			break
 
-		if (res := spacePlanningDynamicSP.PushItem(i32SourceItemType, 1)).IsFail():
+		if (res := spacePlanningLegacyDynamicSP.PushItem(i32SourceItemType, 1)).IsFail():
 			break
 
-		res, placement = FindRecommendedPlacementInBin(spacePlanningDynamicSP, i32BinDestination)
+		res, placement = FindRecommendedPlacementInBin(spacePlanningLegacyDynamicSP, i32BinDestination)
 		if res.IsFail():
 			if res == CResult(EResult.DoesNotExist) or res == CResult(EResult.FullOfCapacity):
 				res = CResult(EResult.FullOfCapacity)
@@ -855,7 +855,7 @@ def MoveOnePendingItemToDestination(spacePlanningDynamicSP, converter, arrBins, 
 			if res.IsFail():
 				break
 
-		if (res := spacePlanningDynamicSP.AddPlacement(placement)).IsFail():
+		if (res := spacePlanningLegacyDynamicSP.AddPlacement(placement)).IsFail():
 			break
 
 		if bUseBufferedItem:
@@ -869,7 +869,7 @@ def MoveOnePendingItemToDestination(spacePlanningDynamicSP, converter, arrBins, 
 
 		arrBins[i32BinDestination].AddInstance(MakeItemInstance(listItemSpecs, placement))
 
-		if (res := RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail():
+		if (res := RebuildInteractiveState(spacePlanningLegacyDynamicSP, arrBins, -1, -1)).IsFail():
 			break
 
 		strSource = "Buffered" if bUseBufferedItem else "Source"
@@ -888,17 +888,17 @@ def MoveOnePendingItemToDestination(spacePlanningDynamicSP, converter, arrBins, 
 	return res
 
 
-def ProcessSourceArrival(spacePlanningDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove):
+def ProcessSourceArrival(spacePlanningLegacyDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove):
 	i32MaxAttemptCount = len(arrBins[i32BinBuffer].listItems) + 2
 	for _ in range(i32MaxAttemptCount):
-		res, bPlacedInBuffer = TryPlaceSourceInBuffer(spacePlanningDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove)
+		res, bPlacedInBuffer = TryPlaceSourceInBuffer(spacePlanningLegacyDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove)
 		if res.IsFail():
 			return res
 
 		if bPlacedInBuffer:
 			return CResult(EResult.OK)
 
-		if (res := MoveOnePendingItemToDestination(spacePlanningDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove)).IsFail():
+		if (res := MoveOnePendingItemToDestination(spacePlanningLegacyDynamicSP, converter, arrBins, listItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove)).IsFail():
 			return res
 
 		if sourceSlot.eState == ESourceState.NeedNewSource:
@@ -936,27 +936,27 @@ def main():
 	res = CResult(EResult.UnknownError)
 
 	while True:
-		spacePlanningDynamicSP = CSpacePlanningDynamicSP()
+		spacePlanningLegacyDynamicSP = CSpacePlanningLegacyDynamicSP()
 
 		strSource = os.path.abspath(__file__)
-		strCache = f"SpacePlanningDynamicIntermediateBuffer.{spacePlanningDynamicSP.GetFileExtension()}"
+		strCache = f"SpacePlanningLegacyDynamicIntermediateBuffer.{spacePlanningLegacyDynamicSP.GetFileExtension()}"
 
 		itemChances = List[Single]()
-		if (res := LearnOrLoadDefaultModel(spacePlanningDynamicSP, itemChances, strCache, strSource)).IsFail():
+		if (res := LearnOrLoadDefaultModel(spacePlanningLegacyDynamicSP, itemChances, strCache, strSource)).IsFail():
 			ErrorPrint(res, "Failed to prepare the default model.")
 			break
 
 		modelSpecs = SRuntimeModelSpecs()
-		if (res := LoadRuntimeSpecsFromModel(spacePlanningDynamicSP, modelSpecs)).IsFail():
+		if (res := LoadRuntimeSpecsFromModel(spacePlanningLegacyDynamicSP, modelSpecs)).IsFail():
 			ErrorPrint(res, "Failed to load runtime specs from the model.")
 			break
 
-		if (res := ValidateSameItemSpecs(spacePlanningDynamicSP, modelSpecs.listItemSpecs)).IsFail():
+		if (res := ValidateSameItemSpecs(spacePlanningLegacyDynamicSP, modelSpecs.listItemSpecs)).IsFail():
 			ErrorPrint(res, "Loaded item specs do not match the runtime specs.")
 			break
 
-		converter = CSpacePlanningCoordinateConverterSP()
-		res, converter = InitializeCoordinateConverter(spacePlanningDynamicSP, converter)
+		converter = CSpacePlanningLegacyCoordinateConverterSP()
+		res, converter = InitializeCoordinateConverter(spacePlanningLegacyDynamicSP, converter)
 		if res.IsFail():
 			ErrorPrint(res, "Failed to initialize the coordinate converter.")
 			break
@@ -997,8 +997,8 @@ def main():
 			layer3DStatus = view3DResult.GetLayer(1)
 			layer3DStatus.Clear()
 
-			resVolume, f32TotalDestination, f32UsedDestination = spacePlanningDynamicSP.GetCurrentVolumeUsage(i32BinDestination, 0.0, 0.0)
-			resVolume, f32TotalBuffer, f32UsedBuffer = spacePlanningDynamicSP.GetCurrentVolumeUsage(i32BinBuffer, 0.0, 0.0)
+			resVolume, f32TotalDestination, f32UsedDestination = spacePlanningLegacyDynamicSP.GetCurrentVolumeUsage(i32BinDestination, 0.0, 0.0)
+			resVolume, f32TotalBuffer, f32UsedBuffer = spacePlanningLegacyDynamicSP.GetCurrentVolumeUsage(i32BinBuffer, 0.0, 0.0)
 
 			if sourceSlot.eState == ESourceState.HasSource:
 				strStatus = (
@@ -1069,7 +1069,7 @@ def main():
 
 				CThreadUtilities.Sleep(i32AnimationSleepMs)
 
-		if (res := RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail():
+		if (res := RebuildInteractiveState(spacePlanningLegacyDynamicSP, arrBins, -1, -1)).IsFail():
 			ErrorPrint(res, "Failed to initialize the interactive state.")
 			break
 
@@ -1092,7 +1092,7 @@ def main():
 				fnRender()
 				print(f"[source] arrival {sourceSlot.i32ArrivalIndex:2d}: item type {sourceSlot.i32ItemType}")
 
-			if (res := ProcessSourceArrival(spacePlanningDynamicSP, converter, arrBins, modelSpecs.listItemSpecs, modelSpecs.arrBinSpecs[i32BinBuffer], sourceSlot, fnRender, fnAnimateMove)).IsFail():
+			if (res := ProcessSourceArrival(spacePlanningLegacyDynamicSP, converter, arrBins, modelSpecs.listItemSpecs, modelSpecs.arrBinSpecs[i32BinBuffer], sourceSlot, fnRender, fnAnimateMove)).IsFail():
 				if res == CResult(EResult.FullOfCapacity):
 					print(f"Arrival {sourceSlot.i32ArrivalIndex}: Destination and Buffer cannot accept the source item. Stopping.")
 				elif view3DResult.IsAvailable():

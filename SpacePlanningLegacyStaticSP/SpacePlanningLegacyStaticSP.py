@@ -1,6 +1,6 @@
 ﻿# FLImagingClrPy 선언 # Declare FLImagingClrPy
 from FLImagingClrPy import *
-import FLImagingCLR.ThreeDim.SpacePlanning as SP
+import FLImagingCLR.ThreeDim.SpacePlanningLegacy as SP
 
 
 # You must call the following function once
@@ -17,15 +17,15 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "..", "Common"))
 from ErrorPrint import *
 
 
-def InitializeCoordinateConverter(spacePlanningBaseSP, converter):
+def InitializeCoordinateConverter(spacePlanningLegacyBaseSP, converter):
 	res = CResult(EResult.UnknownError)
 
 	while True:
-		res, converter = spacePlanningBaseSP.GetCoordinateConverter(converter)
+		res, converter = spacePlanningLegacyBaseSP.GetCoordinateConverter(converter)
 		if res.IsFail():
 			break
 
-		i32BinCount = spacePlanningBaseSP.GetBinSpecCount()
+		i32BinCount = spacePlanningLegacyBaseSP.GetBinSpecCount()
 		bFailedInLoop = False
 		for i in range(i32BinCount):
 			tpWorldPivot = TPoint3[Single](16.0 * i, 0.0, 0.0)
@@ -40,7 +40,7 @@ def InitializeCoordinateConverter(spacePlanningBaseSP, converter):
 		if bFailedInLoop:
 			break
 
-		i32ItemCount = spacePlanningBaseSP.GetItemSpecCount()
+		i32ItemCount = spacePlanningLegacyBaseSP.GetItemSpecCount()
 		for i in range(i32ItemCount):
 			if (res := converter.SetItemPivotNormalized(i, TPoint3[Single](0.5, 0.5, 0.5))).IsFail():
 				bFailedInLoop = True
@@ -64,12 +64,12 @@ def main():
 
 	while True:
 		# 알고리즘 객체 선언 # Declare algorithm object
-		spacePlanningStaticSP = CSpacePlanningStaticSP()
+		spacePlanningLegacyStaticSP = CSpacePlanningLegacyStaticSP()
 
 		# Bin spec 설정 # Set the bin spec
 		binSpec = SP.SBinSpec[Single](8.0, 6.0, 8.0)
 
-		if (res := spacePlanningStaticSP.AddBinSpec(binSpec)).IsFail():
+		if (res := spacePlanningLegacyStaticSP.AddBinSpec(binSpec)).IsFail():
 			ErrorPrint(res, "Failed to add bin spec.")
 			break
 
@@ -78,9 +78,9 @@ def main():
 		itemSpec2 = SP.SItemSpec[Single](4.0, 3.0, 3.0, 1.0, SP.ERotationAllowance.NoRotation)
 		itemSpec3 = SP.SItemSpec[Single](5.0, 3.0, 2.0, 1.0, SP.ERotationAllowance.NoRotation)
 
-		if (res := spacePlanningStaticSP.AddItemSpec(itemSpec1)).IsFail() or \
-		   (res := spacePlanningStaticSP.AddItemSpec(itemSpec2)).IsFail() or \
-		   (res := spacePlanningStaticSP.AddItemSpec(itemSpec3)).IsFail():
+		if (res := spacePlanningLegacyStaticSP.AddItemSpec(itemSpec1)).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.AddItemSpec(itemSpec2)).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.AddItemSpec(itemSpec3)).IsFail():
 			ErrorPrint(res, "Failed to add item spec.")
 			break
 
@@ -91,7 +91,7 @@ def main():
 		itemCounts.Add(2)
 		parameters = SP.SStaticListParameters(itemCounts)
 
-		if (res := spacePlanningStaticSP.SetStaticListParameters(parameters)).IsFail():
+		if (res := spacePlanningLegacyStaticSP.SetStaticListParameters(parameters)).IsFail():
 			ErrorPrint(res, "Failed to set static list parameters.")
 			break
 
@@ -105,10 +105,10 @@ def main():
 		evaluationCaseB = SP.CScoreEvaluationCaseOrderFreeSP(itemCounts)
 		evaluationCaseC = SP.CScoreEvaluationCaseShuffledSP(itemCounts, 2, 20260729)
 
-		if (res := spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseA, "Alternating sequence")).IsFail() or \
-		   (res := spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseB, "Order-free counts")).IsFail() or \
-		   (res := spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseC, "Seeded shuffle")).IsFail() or \
-		   (res := spacePlanningStaticSP.EnableImmediateScoreEvaluation(False)).IsFail():
+		if (res := spacePlanningLegacyStaticSP.AddScoreEvaluationCase(evaluationCaseA, "Alternating sequence")).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.AddScoreEvaluationCase(evaluationCaseB, "Order-free counts")).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.AddScoreEvaluationCase(evaluationCaseC, "Seeded shuffle")).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.EnableImmediateScoreEvaluation(False)).IsFail():
 			ErrorPrint(res, "Failed to configure score-evaluation cases.")
 			break
 
@@ -116,23 +116,23 @@ def main():
 
 		# Learn은 전략을 준비하고, EvaluateScore mode의 Execute가 같은 case들을 평가
 		# Learn prepares strategies; Execute in EvaluateScore mode evaluates the same cases
-		if (res := spacePlanningStaticSP.Learn()).IsFail():
+		if (res := spacePlanningLegacyStaticSP.Learn()).IsFail():
 			ErrorPrint(res, "Failed to learn.")
 			break
 
-		if (res := spacePlanningStaticSP.SetExecutionMode(SP.EExecutionMode.EvaluateScore)).IsFail() or \
-		   (res := spacePlanningStaticSP.Execute()).IsFail():
+		if (res := spacePlanningLegacyStaticSP.SetExecutionMode(SP.EExecutionMode.EvaluateScore)).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.Execute()).IsFail():
 			ErrorPrint(res, "Failed to evaluate scores.")
 			break
 
-		if not spacePlanningStaticSP.HasValidScoreEvaluation():
+		if not spacePlanningLegacyStaticSP.HasValidScoreEvaluation():
 			ErrorPrint(CResult(EResult.NoResult), "Score evaluation did not commit results.")
 			break
 
 		# 한 고정 strategy에 대해 case별 요약과 실제 배치 순서를 보관
 		# Keep each case summary and actual placement order for one fixed strategy
-		evaluationStrategyId = SP.SSpacePlanningStrategyId(SP.EStrategyGroup.Search, 0)
-		i32EvaluationCaseCount = spacePlanningStaticSP.GetScoreEvaluationCaseCount()
+		evaluationStrategyId = SP.SSpacePlanningLegacyStrategyId(SP.EStrategyGroup.Search, 0)
+		i32EvaluationCaseCount = spacePlanningLegacyStaticSP.GetScoreEvaluationCaseCount()
 		if i32EvaluationCaseCount != 3:
 			ErrorPrint(CResult(EResult.NoResult), "Expected three committed score-evaluation cases.")
 			break
@@ -142,13 +142,13 @@ def main():
 		bResultFailed = False
 
 		for i in range(i32EvaluationCaseCount):
-			res, arrCaseInfos[i] = spacePlanningStaticSP.GetScoreEvaluationCaseInfo(i, arrCaseInfos[i])
+			res, arrCaseInfos[i] = spacePlanningLegacyStaticSP.GetScoreEvaluationCaseInfo(i, arrCaseInfos[i])
 			if res.IsFail():
 				ErrorPrint(res, "Failed to get score-evaluation results.")
 				bResultFailed = True
 				break
 
-			res, arrEvaluationResults[i] = spacePlanningStaticSP.GetScoreEvaluationResult(
+			res, arrEvaluationResults[i] = spacePlanningLegacyStaticSP.GetScoreEvaluationResult(
 				evaluationStrategyId,
 				arrCaseInfos[i].u64CaseId,
 				arrEvaluationResults[i]
@@ -167,8 +167,8 @@ def main():
 		if bResultFailed:
 			break
 
-		converter = CSpacePlanningCoordinateConverterSP()
-		res, converter = InitializeCoordinateConverter(spacePlanningStaticSP, converter)
+		converter = CSpacePlanningLegacyCoordinateConverterSP()
+		res, converter = InitializeCoordinateConverter(spacePlanningLegacyStaticSP, converter)
 		if res.IsFail():
 			ErrorPrint(res, "Failed to initialize the coordinate converter.")
 			break
@@ -209,7 +209,7 @@ def main():
 		if bConvertFailed:
 			break
 
-		i32BinCount = spacePlanningStaticSP.GetBinSpecCount()
+		i32BinCount = spacePlanningLegacyStaticSP.GetBinSpecCount()
 		i32ViewWidth = 600
 		i32ViewHeight = 500
 

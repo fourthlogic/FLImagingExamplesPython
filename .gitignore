@@ -423,7 +423,7 @@ FodyWeavers.xsd
 *.fllcz
 *.fltps
 
-# Space Planning Files
+# Space Planning Legacy Files
 *.flsps
 *.flspd
 

@@ -40,15 +40,15 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Transform", "Transform", "{
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Utilities", "Utilities", "{185B9BAD-D8C3-481B-BE2A-1F170F876A39}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Space Planning", "Space Planning", "{D8144F2D-793B-4F6A-8A37-0AE2F07D0DA1}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Space Planning Legacy", "Space Planning Legacy", "{D8144F2D-793B-4F6A-8A37-0AE2F07D0DA1}"
 EndProject
-Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpacePlanningStaticSP", "SpacePlanningStaticSP\SpacePlanningStaticSP.pyproj", "{FDC6A863-6C75-40F2-9489-099869D603D3}"
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpacePlanningLegacyStaticSP", "SpacePlanningLegacyStaticSP\SpacePlanningLegacyStaticSP.pyproj", "{FDC6A863-6C75-40F2-9489-099869D603D3}"
 EndProject
-Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpacePlanningDynamicSP", "SpacePlanningDynamicSP\SpacePlanningDynamicSP.pyproj", "{BB200BD7-2D7F-457C-8E4F-62DF6D974528}"
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpacePlanningLegacyDynamicSP", "SpacePlanningLegacyDynamicSP\SpacePlanningLegacyDynamicSP.pyproj", "{BB200BD7-2D7F-457C-8E4F-62DF6D974528}"
 EndProject
-Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpacePlanningDynamicIntermediateBufferSP", "SpacePlanningDynamicIntermediateBufferSP\SpacePlanningDynamicIntermediateBufferSP.pyproj", "{E9C81C11-63E2-460B-83E5-5E4FB99186D1}"
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpacePlanningLegacyDynamicIntermediateBufferSP", "SpacePlanningLegacyDynamicIntermediateBufferSP\SpacePlanningLegacyDynamicIntermediateBufferSP.pyproj", "{E9C81C11-63E2-460B-83E5-5E4FB99186D1}"
 EndProject
-Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpacePlanningStaticRoundTripSP", "SpacePlanningStaticRoundTripSP\SpacePlanningStaticRoundTripSP.pyproj", "{D49BB6BB-D1EE-40C9-9982-FDCB5CC5DA54}"
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "SpacePlanningLegacyStaticRoundTripSP", "SpacePlanningLegacyStaticRoundTripSP\SpacePlanningLegacyStaticRoundTripSP.pyproj", "{D49BB6BB-D1EE-40C9-9982-FDCB5CC5DA54}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Channel", "Channel", "{C7AE84F4-0805-49E9-8363-FD23EEC762CC}"
 EndProject

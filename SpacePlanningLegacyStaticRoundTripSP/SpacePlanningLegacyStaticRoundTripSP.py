@@ -1,6 +1,6 @@
 ﻿# FLImagingClrPy 선언 # Declare FLImagingClrPy
 from FLImagingClrPy import *
-import FLImagingCLR.ThreeDim.SpacePlanning as SP
+import FLImagingCLR.ThreeDim.SpacePlanningLegacy as SP
 
 # You must call the following function once
 # before using any features of the FLImaging(R) library
@@ -14,8 +14,8 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "..", "Common"))
 
 from ErrorPrint import *
 
-# SpacePlanningStaticSP 고급 예제: top item 만 한 개씩 반대편 상자로 옮긴 뒤 다시 되돌립니다.
-# Advanced SpacePlanningStaticSP example: move only top-pickable items to the other bin and back.
+# SpacePlanningLegacyStaticSP 고급 예제: top item 만 한 개씩 반대편 상자로 옮긴 뒤 다시 되돌립니다.
+# Advanced SpacePlanningLegacyStaticSP example: move only top-pickable items to the other bin and back.
 # 일부 물품은 XZ 평면 회전, 일부 물품은 모든 축 회전을 허용합니다.
 # Some items allow XZ-plane rotation, and one item allows full axis rotation.
 
@@ -128,19 +128,19 @@ def IsCacheUpToDate(strCache, strReference):
 
 
 # 동일 사양으로 알고리즘 구성 및 학습 # Configure and learn with identical specs
-def ConfigureAndLearn(spacePlanningStaticSP, binSpec, listItemSpecs, listItemCounts):
+def ConfigureAndLearn(spacePlanningLegacyStaticSP, binSpec, listItemSpecs, listItemCounts):
 	res = CResult(EResult.UnknownError)
 
 	while True:
 		# 재학습 시 사양 중복 추가 방지 # Avoid duplicated specs on re-learn
-		spacePlanningStaticSP.Clear()
+		spacePlanningLegacyStaticSP.Clear()
 
-		if (res := spacePlanningStaticSP.AddBinSpec(binSpec)).IsFail():
+		if (res := spacePlanningLegacyStaticSP.AddBinSpec(binSpec)).IsFail():
 			break
 
 		bFailed = False
 		for itemSpec in listItemSpecs:
-			if (res := spacePlanningStaticSP.AddItemSpec(itemSpec)).IsFail():
+			if (res := spacePlanningLegacyStaticSP.AddItemSpec(itemSpec)).IsFail():
 				bFailed = True
 				break
 
@@ -152,16 +152,16 @@ def ConfigureAndLearn(spacePlanningStaticSP, binSpec, listItemSpecs, listItemCou
 			itemCounts.Add(i32Count)
 
 		parameters = SP.SStaticListParameters(itemCounts)
-		if (res := spacePlanningStaticSP.SetStaticListParameters(parameters)).IsFail() or \
-		   (res := spacePlanningStaticSP.EnableImmediateScoreEvaluation(False)).IsFail():
+		if (res := spacePlanningLegacyStaticSP.SetStaticListParameters(parameters)).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.EnableImmediateScoreEvaluation(False)).IsFail():
 			break
 
-		if (res := spacePlanningStaticSP.Learn()).IsFail() or \
-		   (res := spacePlanningStaticSP.SetExecutionMode(SP.EExecutionMode.EvaluateScore)).IsFail() or \
-		   (res := spacePlanningStaticSP.Execute()).IsFail():
+		if (res := spacePlanningLegacyStaticSP.Learn()).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.SetExecutionMode(SP.EExecutionMode.EvaluateScore)).IsFail() or \
+		   (res := spacePlanningLegacyStaticSP.Execute()).IsFail():
 			break
 
-		if not spacePlanningStaticSP.HasValidOptimalStrategy():
+		if not spacePlanningLegacyStaticSP.HasValidOptimalStrategy():
 			res = CResult(EResult.NoResult)
 		break
 
@@ -169,24 +169,24 @@ def ConfigureAndLearn(spacePlanningStaticSP, binSpec, listItemSpecs, listItemCou
 
 
 # 캐시가 유효하면 Load, 아니면 Learn 후 Save # Load a valid cache, otherwise learn and save
-def LearnOrLoadModel(spacePlanningStaticSP, strCache, strSource, binSpec, listItemSpecs, listItemCounts):
+def LearnOrLoadModel(spacePlanningLegacyStaticSP, strCache, strSource, binSpec, listItemSpecs, listItemCounts):
 	res = CResult(EResult.UnknownError)
 
 	# 캐시가 소스보다 최신이면 학습 결과를 불러옴 # Load the learned result from a newer cache
 	if IsCacheUpToDate(strCache, strSource):
-		res = spacePlanningStaticSP.Load(strCache)
+		res = spacePlanningLegacyStaticSP.Load(strCache)
 
 		# PartialOK 는 파라미터만 로드된 상태이므로 재학습 필요 # PartialOK means parameters were loaded but learning is required
-		if res.IsOK() and spacePlanningStaticSP.IsLearned() and spacePlanningStaticSP.HasValidOptimalStrategy():
+		if res.IsOK() and spacePlanningLegacyStaticSP.IsLearned() and spacePlanningLegacyStaticSP.HasValidOptimalStrategy():
 			print(f"Loaded cached model: {strCache}")
 			return res
 
 	# ConfigureAndLearn 이 Clear 하므로 부분 로드 상태여도 안전 # ConfigureAndLearn clears any partial-load state
-	if (res := ConfigureAndLearn(spacePlanningStaticSP, binSpec, listItemSpecs, listItemCounts)).IsFail():
+	if (res := ConfigureAndLearn(spacePlanningLegacyStaticSP, binSpec, listItemSpecs, listItemCounts)).IsFail():
 		return res
 
 	# 저장 실패는 예제 진행에 치명적이지 않으므로 경고만 출력 # Save failure is non-fatal for this example
-	resSave = spacePlanningStaticSP.Save(strCache)
+	resSave = spacePlanningLegacyStaticSP.Save(strCache)
 	if resSave.IsFail():
 		print(f"Warning: failed to cache model ({strCache}): {resSave.GetString()}")
 	else:
@@ -196,11 +196,11 @@ def LearnOrLoadModel(spacePlanningStaticSP, strCache, strSource, binSpec, listIt
 
 
 # 학습된 알고리즘에서 world 좌표 변환기 구성 # Build a world-space coordinate converter from a learned algorithm
-def SetupConverter(spacePlanningBaseSP, converter, f32WorldXOffset):
+def SetupConverter(spacePlanningLegacyBaseSP, converter, f32WorldXOffset):
 	res = CResult(EResult.UnknownError)
 
 	while True:
-		res, converter = spacePlanningBaseSP.GetCoordinateConverter(converter)
+		res, converter = spacePlanningLegacyBaseSP.GetCoordinateConverter(converter)
 		if res.IsFail():
 			break
 
@@ -212,7 +212,7 @@ def SetupConverter(spacePlanningBaseSP, converter, f32WorldXOffset):
 		if (res := converter.SetBinTransform(0, tpWorldPivot, tpBinPivot, tpDirectionZ, tpUpY)).IsFail():
 			break
 
-		i32ItemCount = spacePlanningBaseSP.GetItemSpecCount()
+		i32ItemCount = spacePlanningLegacyBaseSP.GetItemSpecCount()
 		bFailed = False
 		for i in range(i32ItemCount):
 			if (res := converter.SetItemPivotNormalized(i, TPoint3[Single](0.5, 0.5, 0.5))).IsFail():
@@ -355,32 +355,32 @@ def main():
 		binSpecB = SP.SBinSpec[Single](10.0, 11.0, 9.0)
 
 		# A/B 상자를 서로 다른 사양으로 학습 # Learn bins A/B with different specs
-		spacePlanningStaticSPA = CSpacePlanningStaticSP()
-		spacePlanningStaticSPB = CSpacePlanningStaticSP()
+		spacePlanningLegacyStaticSPA = CSpacePlanningLegacyStaticSP()
+		spacePlanningLegacyStaticSPB = CSpacePlanningLegacyStaticSP()
 
 		# 모델 캐시 파일 설정 # Set model cache files
 		strSource = os.path.abspath(__file__)
-		strCacheA = f"SpacePlanningStaticRoundTrip_A.{spacePlanningStaticSPA.GetFileExtension()}"
-		strCacheB = f"SpacePlanningStaticRoundTrip_B.{spacePlanningStaticSPB.GetFileExtension()}"
+		strCacheA = f"SpacePlanningLegacyStaticRoundTrip_A.{spacePlanningLegacyStaticSPA.GetFileExtension()}"
+		strCacheB = f"SpacePlanningLegacyStaticRoundTrip_B.{spacePlanningLegacyStaticSPB.GetFileExtension()}"
 
-		if (res := LearnOrLoadModel(spacePlanningStaticSPA, strCacheA, strSource, binSpecA, listItemSpecs, listItemCounts)).IsFail():
+		if (res := LearnOrLoadModel(spacePlanningLegacyStaticSPA, strCacheA, strSource, binSpecA, listItemSpecs, listItemCounts)).IsFail():
 			ErrorPrint(res, "Failed to prepare model for bin A.")
 			break
 
-		if (res := LearnOrLoadModel(spacePlanningStaticSPB, strCacheB, strSource, binSpecB, listItemSpecs, listItemCounts)).IsFail():
+		if (res := LearnOrLoadModel(spacePlanningLegacyStaticSPB, strCacheB, strSource, binSpecB, listItemSpecs, listItemCounts)).IsFail():
 			ErrorPrint(res, "Failed to prepare model for bin B.")
 			break
 
 		# A/B 를 world 좌표계에서 나란히 배치 # Place A/B side by side in world coordinates
-		converterA = CSpacePlanningCoordinateConverterSP()
-		converterB = CSpacePlanningCoordinateConverterSP()
+		converterA = CSpacePlanningLegacyCoordinateConverterSP()
+		converterB = CSpacePlanningLegacyCoordinateConverterSP()
 
-		res, converterA = SetupConverter(spacePlanningStaticSPA, converterA, 0.0)
+		res, converterA = SetupConverter(spacePlanningLegacyStaticSPA, converterA, 0.0)
 		if res.IsFail():
 			ErrorPrint(res, "Failed to set up coordinate converter A.")
 			break
 
-		res, converterB = SetupConverter(spacePlanningStaticSPB, converterB, 18.0)
+		res, converterB = SetupConverter(spacePlanningLegacyStaticSPB, converterB, 18.0)
 		if res.IsFail():
 			ErrorPrint(res, "Failed to set up coordinate converter B.")
 			break
@@ -390,7 +390,7 @@ def main():
 		binB = SBinState()
 
 		listLearnedA = List[SP.SPlacementInfo]()
-		res, listLearnedA = spacePlanningStaticSPA.GetLearnedPlacements(listLearnedA)
+		res, listLearnedA = spacePlanningLegacyStaticSPA.GetLearnedPlacements(listLearnedA)
 		if res.IsFail():
 			ErrorPrint(res, "Failed to get learned placements for bin A.")
 			break
@@ -438,7 +438,7 @@ def main():
 
 		# A -> B 이송 # Transfer A -> B
 		print("Starting transfer A->B.")
-		if (res := TransferAllItems(binA, spacePlanningStaticSPB, binB, listItemSpecs, "A->B", fnRender)).IsFail():
+		if (res := TransferAllItems(binA, spacePlanningLegacyStaticSPB, binB, listItemSpecs, "A->B", fnRender)).IsFail():
 			if view3DResult.IsAvailable():
 				ErrorPrint(res, "Transfer A->B failed.")
 			break
@@ -448,7 +448,7 @@ def main():
 
 		# B -> A 이송 (왕복) # Transfer B -> A (round trip)
 		print("Starting transfer B->A.")
-		if (res := TransferAllItems(binB, spacePlanningStaticSPA, binA, listItemSpecs, "B->A", fnRender)).IsFail():
+		if (res := TransferAllItems(binB, spacePlanningLegacyStaticSPA, binA, listItemSpecs, "B->A", fnRender)).IsFail():
 			if view3DResult.IsAvailable():
 				ErrorPrint(res, "Transfer B->A failed.")
 			break
