@@ -23,11 +23,11 @@ def main():
 
 	while True:
 		# 이미지 로드 # Load image
-		if (res := fliSrcImage.Load("../../ExampleImages/ChannelLpNorm/Coord.flif")).IsFail():
+		if (res := fliSrcImage.Load("../../ExampleImages/OperationChannelLpNorm/Coord.flif")).IsFail():
 			ErrorPrint(res, "Failed to load the image file.\n")
 			break
 
-		if (res := fliOprImage.Load("../../ExampleImages/ChannelLpNorm/Gradation.flif")).IsFail():
+		if (res := fliOprImage.Load("../../ExampleImages/OperationChannelLpNorm/Gradation.flif")).IsFail():
 			ErrorPrint(res, "Failed to load the image file.\n")
 			break
 		
