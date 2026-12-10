@@ -2092,6 +2092,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Adaptive Wiener Filter", "A
 EndProject
 Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "AdaptiveWienerFilter", "AdaptiveWienerFilter\AdaptiveWienerFilter.pyproj", "{FBC6B8D7-66D0-47C0-8CDF-56FF03B3DF46}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "LinearCombination", "LinearCombination", "{04E037FB-5F2D-4D18-B930-933001EC93D7}"
+EndProject
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "OperationChannelLinearCombination", "OperationChannelLinearCombination\OperationChannelLinearCombination.pyproj", "{EC59CB2B-D660-414E-8C44-826D2E9979DE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -3534,6 +3538,8 @@ Global
 		{A731D804-3BF3-4D58-8E14-EA8374F3A0AB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FBC6B8D7-66D0-47C0-8CDF-56FF03B3DF46}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{FBC6B8D7-66D0-47C0-8CDF-56FF03B3DF46}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EC59CB2B-D660-414E-8C44-826D2E9979DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EC59CB2B-D660-414E-8C44-826D2E9979DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -4571,6 +4577,8 @@ Global
 		{A731D804-3BF3-4D58-8E14-EA8374F3A0AB} = {3BC44898-B610-4808-A439-BEB407406719}
 		{1E35450F-BE37-4DDC-9E0A-EDD0630A03A2} = {A73DE74F-2772-4E72-A49F-B781F6E44F1C}
 		{FBC6B8D7-66D0-47C0-8CDF-56FF03B3DF46} = {1E35450F-BE37-4DDC-9E0A-EDD0630A03A2}
+		{04E037FB-5F2D-4D18-B930-933001EC93D7} = {A441CB6D-3439-46B4-9DF0-3E98B3A06FE0}
+		{EC59CB2B-D660-414E-8C44-826D2E9979DE} = {04E037FB-5F2D-4D18-B930-933001EC93D7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {651A75F6-8096-461D-AB28-CFF961932117}
