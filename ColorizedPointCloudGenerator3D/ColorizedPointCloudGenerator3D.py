@@ -305,7 +305,7 @@ def main():
 			break
 		
 		# Execution Destination 3D Object 설정 # Set Execution Destination 3D Object
-		if (res := colorizedPointCloudGenerator3D.SetDestination3DObject(fl3DDstObj)[0]).IsFail():
+		if (res := colorizedPointCloudGenerator3D.SetDestinationObject(fl3DDstObj)[0]).IsFail():
 			ErrorPrint(res, 'Failed to set Execution Destination 3D Object.\n')
 			break
 		
