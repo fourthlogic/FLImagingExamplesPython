@@ -71,15 +71,25 @@ def main():
         print(f"Target Quad Region : {CFigureUtilities.ConvertFigureObjectToString(flqTargetRegion)}\n")
 
         # Warp 결과를 받아올 FigureArray # FigureArray to receive the warp result
-        flfaResult = CFLFigureArray()
+        flfaResultShell  = CFLFigureArray()
 
         # Perspective Type으로 Warp 함수 동작 (Perspective, Bilinear 두 타입으로 함수 동작 가능)
         # Warp function works with perspective type (function can be operated with two types, perspective and bilinear)
-        res, flfaResult = flfaSource.Warp(flqSourceRegion, flqTargetRegion, flfaResult, EWarpingType.Perspective)
+        res, flfaResultShell = flfaSource.Warp(flqSourceRegion, flqTargetRegion, flfaResultShell, EWarpingType.Perspective)
 
         if res.IsFail():
             ErrorPrint(res, "Failed to process.")
             break
+
+        # 껍질 안의 실제 결과 FigureArray를 얻어옴
+        # Get the actual result FigureArray inside the shell
+        flfResultBack = flfaResultShell.Back()
+
+        if flfResultBack is None:
+            ErrorPrint(res, "Result is empty.")
+            break
+
+        flfaResult = CFLFigureArray(flfResultBack)
 
         # Source Figure 그리기 # Draw the Source Figure
         if (res := layer[0].DrawFigureImage(flfaSource, EColor.YELLOW, 3)).IsFail():
