@@ -2096,6 +2096,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "LinearCombination", "Linear
 EndProject
 Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "OperationChannelLinearCombination", "OperationChannelLinearCombination\OperationChannelLinearCombination.pyproj", "{EC59CB2B-D660-414E-8C44-826D2E9979DE}"
 EndProject
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "NormalizedVariance", "NormalizedVariance\NormalizedVariance.pyproj", "{100F5645-C18A-41FE-9FED-26C345483D99}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -3540,6 +3542,8 @@ Global
 		{FBC6B8D7-66D0-47C0-8CDF-56FF03B3DF46}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EC59CB2B-D660-414E-8C44-826D2E9979DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{EC59CB2B-D660-414E-8C44-826D2E9979DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{100F5645-C18A-41FE-9FED-26C345483D99}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{100F5645-C18A-41FE-9FED-26C345483D99}.Release|Any CPU.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -4579,6 +4583,7 @@ Global
 		{FBC6B8D7-66D0-47C0-8CDF-56FF03B3DF46} = {1E35450F-BE37-4DDC-9E0A-EDD0630A03A2}
 		{04E037FB-5F2D-4D18-B930-933001EC93D7} = {A441CB6D-3439-46B4-9DF0-3E98B3A06FE0}
 		{EC59CB2B-D660-414E-8C44-826D2E9979DE} = {04E037FB-5F2D-4D18-B930-933001EC93D7}
+		{100F5645-C18A-41FE-9FED-26C345483D99} = {AF5DE478-4092-45A0-A140-EA89B71EEE64}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {651A75F6-8096-461D-AB28-CFF961932117}
