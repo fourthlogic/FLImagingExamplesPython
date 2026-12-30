@@ -49,6 +49,9 @@ def main():
 		if((res := cylinderDetector3D.SetSourceObject(floSrcObject)[0]).IsFail() or
 		   (res := cylinderDetector3D.SetMaxCount(9)).IsFail() or
 		   (res := cylinderDetector3D.SetMinimumInlierCount(40)).IsFail() or
+		   (res := cylinderDetector3D.EnableInlierCountFilter(True)).IsFail() or
+		   (res := cylinderDetector3D.EnableSurfaceCoverageFilter(True)).IsFail() or
+		   (res := cylinderDetector3D.SetMinimumInlierCount(40)).IsFail() or
 		   (res := cylinderDetector3D.SetFitCosineSimilarity(0.98)).IsFail() or
 		   (res := cylinderDetector3D.SetMinimumSurfaceCoverage(0.25)).IsFail() or
 		   (res := cylinderDetector3D.SetScoreItem(CCylinderDetector3D.EScoreItem.SurfaceCoverage, ESortOrder.Descending)).IsFail()):
@@ -139,6 +142,10 @@ def main():
 		# 뷰가 종료될 때까지 기다림 # Wait for the views to close
 		while(view3DSrc.IsAvailable() and view3DResult.IsAvailable()):
 			CThreadUtilities.Sleep(1)
+
+		view3DSrc.Destroy()
+		view3DResult.Destroy()
+
 		break
 
 	# End of main function
